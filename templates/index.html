@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tomato Disease Detection</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+:root {
+    --green1: #1b5e20;
+    --green2: #43a047;
+    --light: #f4fff4;
+    --card: rgba(255,255,255,0.92);
+}
+/* DARK MODE */
+body.dark {
+    background: linear-gradient(135deg, #182005, #96e6a1);
+    --bg1: #163831;
+    --bg2: #0b1b14;
+    --card: rgba(10, 30, 7, 0.85);
+    --text: #f6fdf0;
+    color: rgb(21, 24, 19);
+}
+
+body {
+    background: linear-gradient(135deg, #d4fc79, #96e6a1);
+    min-height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    padding: 30px;
+}
+
+.container-box {
+    max-width: 950px;
+    margin: auto;
+    background: var(--card);
+    border-radius: 28px;
+    padding: 40px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    backdrop-filter: blur(10px);
+}
+
+.logo {
+    font-size: 60px;
+    text-align: center;
+}
+
+.title {
+    text-align: center;
+    font-weight: 800;
+    color: var(--green1);
+    font-size: 34px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #555;
+    margin-bottom: 30px;
+}
+
+.upload-box {
+    border: 3px dashed #43a047;
+    background: #f7fff7;
+    border-radius: 20px;
+    padding: 35px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.upload-box:hover {
+    transform: scale(1.01);
+}
+
+#preview {
+    max-width: 280px;
+    margin-top: 20px;
+    border-radius: 16px;
+    display: none;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.btn-analyze {
+    background: linear-gradient(45deg, var(--green1), var(--green2));
+    border: none;
+    color: white;
+    padding: 12px 35px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-analyze:hover {
+    transform: translateY(-2px);
+}
+
+.dashboard-btn {
+    background: #ef644f;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 14px;
+    font-weight: 600;ss
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 20px;
+}
+.dashboard-btn:hover{
+transform: translateY(-5px);
+}
+
+
+.result-box {
+    margin-top: 35px;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.result-title {
+    color: var(--green1);
+    font-weight: 700;
+}
+
+.progress {
+    height: 24px;
+    border-radius: 20px;
+}
+
+.feature-box {
+    background: white;
+    padding: 20px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.feature-box:hover {
+    transform: translateY(-5px);
+}
+
+.footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #555;
+    font-size: 14px;
+}
+
+.loader {
+    display: none;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.spinner {
+    width: 45px;
+    height: 45px;
+    border: 5px solid #ddd;
+    border-top: 5px solid #2e7d32;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: auto;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+/* TOGGLE */
+.toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: white;
+}
+
+
+</style>
+</head>
+
+<body>
+<!-- DARK MODE BUTTON -->
+<div class="toggle" onclick="toggleDark()">🌙 Mode</div> 
+
+<div class="container-box">
+
+    <div class="logo">🍅</div>
+
+    <h1 class="title">
+        Classification des maladies des tomates
+    </h1>
+
+    <p class="subtitle">
+        Smart Tomato Disease Detection using MobileNetV3 + Monte Carlo Dropout
+    </p>
+
+    <form method="POST" enctype="multipart/form-data" onsubmit="showLoader()">
+
+        <div class="upload-box">
+
+            <h5 class="mb-3">
+                <i class="fa-solid fa-upload"></i>
+                Upload Tomato Leaf Image
+            </h5>
+
+            <input type="file"
+                   name="file"
+                   onchange="previewImage(event)"
+                   class="form-control">
+
+            <img id="preview">
+
+        </div>
+
+        <div class="text-center mt-4">
+            <button class="btn-analyze" type="submit">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Analyser
+            </button>
+        </div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p class="mt-2">AI analyse votre image...</p>
+        </div>
+
+    </form>
+
+    {% if prediction %}
+
+    <div class="result-box">
+
+        <h3 class="result-title mb-4">
+            📊 Résultat de la prédiction
+        </h3>
+
+        <h5>
+            <b>Maladie détectée :</b>
+            {{ prediction }}
+        </h5>
+
+        <div class="mt-4">
+            <p><b>Confiance :</b> {{ confidence }}%</p>
+
+            <div class="progress mb-4">
+                <div class="progress-bar bg-success"
+                     style="width: {{ confidence }}%">
+                </div>
+            </div>
+
+            <p><b>Incertitude :</b> {{ uncertainty }}%</p>
+
+            <div class="progress mb-4">
+                <div class="progress-bar bg-warning"
+                     style="width: {{ uncertainty }}%">
+                </div>
+            </div>
+
+            {% if confidence < 80 %}
+                <span class="badge bg-danger p-3">
+                    ⚠ Low Confidence
+                </span>
+            {% else %}
+                <span class="badge bg-success p-3">
+                    ✔ High Confidence
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <div class="row mt-5 g-4">
+
+        <div class="col-md-4">
+            <div class="feature-box">
+                📷 Image Analysis
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-box">
+                🤖 Deep Learning AI
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-box">
+                🌱 Plant Disease Detection
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center">
+        <a href="/history" class="dashboard-btn">
+            📊 Voir Dashboard & Historique
+        </a>
+    </div>
+
+    <div class="footer">
+        Deep Learning Project | Flask + TensorFlow + MobileNetV3
+    </div>
+
+</div>
+
+<script>
+
+function previewImage(event) {
+    const preview = document.getElementById('preview');
+    preview.src = URL.createObjectURL(event.target.files[0]);
+    preview.style.display = 'block';
+}
+
+function showLoader() {
+    document.getElementById('loader').style.display = 'block';
+}
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>

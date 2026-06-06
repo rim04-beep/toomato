@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Historique</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+body {
+    background: linear-gradient(135deg, #d4fc79, #96e6a1);
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding: 30px;
+}
+
+.dashboard {
+    max-width: 1200px;
+    margin: auto;
+    background: rgba(255,255,255,0.93);
+    border-radius: 25px;
+    padding: 35px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+}
+
+.title {
+    text-align: center;
+    font-weight: 800;
+    color: #1b5e20;
+    margin-bottom: 30px;
+}
+
+.table {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.table img {
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.stats-box {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.action-btn {
+    border-radius: 12px;
+    padding: 10px 20px;
+    text-decoration: none;
+    color: white;
+    font-weight: 600;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <h1 class="title">
+        📊 Dashboard & Historique des prédictions
+    </h1>
+
+    <div class="row mb-4 g-3">
+
+        <div class="col-md-4">
+            <div class="stats-box">
+                <h3>{{ data|length }}</h3>
+                <p>Total prédictions</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stats-box">
+                <h3>🤖 AI</h3>
+                <p>MobileNetV3</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stats-box">
+                <h3>🌱 Tomato</h3>
+                <p>Disease Detection</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+
+        <a href="/" class="btn btn-success action-btn">
+            🔄 Réanalyser
+        </a>
+
+        <a href="/clear_history" class="btn btn-danger action-btn"
+           onclick="return confirm('Supprimer tout l\'historique ?')">
+            🗑 Supprimer Historique
+        </a>
+
+    </div>
+
+    <div class="table-responsive">
+
+    <table class="table table-bordered table-hover align-middle text-center">
+
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Image</th>
+                <th>Preview</th>
+                <th>Maladie</th>
+                <th>Confiance</th>
+                <th>Incertitude</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for row in data %}
+
+        <tr>
+            <td>{{ row[0] }}</td>
+
+            <td>{{ row[1] }}</td>
+
+            <td>
+                <img src="/uploads/{{ row[1] }}"
+                     width="90">
+            </td>
+
+            <td>
+                <span class="badge bg-success p-2">
+                    {{ row[2] }}
+                </span>
+            </td>
+
+            <td style="min-width:180px;">
+                <div class="progress">
+                    <div class="progress-bar bg-success"
+                         style="width: {{ row[3] }}%">
+                        {{ row[3] }}%
+                    </div>
+                </div>
+            </td>
+
+            <td style="min-width:180px;">
+                <div class="progress">
+                    <div class="progress-bar bg-warning"
+                         style="width: {{ row[4] }}%">
+                        {{ row[4] }}%
+                    </div>
+                </div>
+            </td>
+
+            <td>{{ row[5] }}</td>
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
